@@ -1,0 +1,6 @@
+required skills :
+
+Backend:python
+database:mysql
+ml:pandas
+frontend:simple html

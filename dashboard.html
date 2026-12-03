@@ -1,0 +1,3597 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Water Quality Monitoring Dashboard</title>
+
+
+    <!-- Chart.js -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <style>
+
+        /* ==============================
+           GENERAL PAGE
+        ============================== */
+
+        * {
+            box-sizing: border-box;
+        }
+
+
+        body {
+
+            font-family: Arial, sans-serif;
+
+            margin: 0;
+
+            background-color: #e8f5f9;
+
+        }
+
+
+        /* ==============================
+           HEADER
+        ============================== */
+
+        .header {
+
+            background-color: #0077b6;
+
+            color: white;
+
+            padding: 25px;
+
+            text-align: center;
+
+        }
+
+
+        .header h1 {
+
+            margin: 0 0 10px 0;
+
+        }
+
+
+        .header p {
+
+            margin: 0;
+
+        }
+
+
+        /* ==============================
+           MAIN CONTAINER
+        ============================== */
+
+        .container {
+
+            width: 92%;
+
+            max-width: 1400px;
+
+            margin: 30px auto;
+
+        }
+
+
+        /* ==============================
+           SUMMARY CARDS
+        ============================== */
+
+        .card-container {
+
+            display: flex;
+
+            gap: 20px;
+
+            flex-wrap: wrap;
+
+        }
+
+
+        .card {
+
+            background-color: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .summary-card {
+
+            flex: 1;
+
+            min-width: 220px;
+
+            margin-bottom: 0;
+
+        }
+
+
+        .card h2 {
+
+            color: #0077b6;
+
+            margin-top: 0;
+
+        }
+
+
+        .card h3 {
+
+            color: #0077b6;
+
+            margin-top: 0;
+
+        }
+
+
+        .stat {
+
+            font-size: 32px;
+
+            font-weight: bold;
+
+            color: #0077b6;
+
+            margin-top: 10px;
+
+        }
+
+
+        /* ==============================
+           UPLOAD SECTION
+        ============================== */
+
+        .upload-section {
+
+            margin-top: 25px;
+
+        }
+
+
+        input[type="file"] {
+
+            margin: 15px 0;
+
+            padding: 8px;
+
+        }
+
+
+        button {
+
+            background-color: #0077b6;
+
+            color: white;
+
+            border: none;
+
+            padding: 12px 25px;
+
+            border-radius: 5px;
+
+            cursor: pointer;
+
+            font-size: 15px;
+
+        }
+
+
+        button:hover {
+
+            background-color: #005f8a;
+
+        }
+
+
+        #uploadMessage {
+
+            font-weight: bold;
+
+            margin-top: 15px;
+
+        }
+
+
+        /* ==============================
+           CHARTS
+        ============================== */
+
+        .chart-card {
+
+            background-color: white;
+
+            padding: 25px;
+
+            border-radius: 10px;
+
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+
+            margin-bottom: 25px;
+
+        }
+
+
+        .chart-box {
+
+            position: relative;
+
+            height: 400px;
+
+        }
+
+
+        /* ==============================
+           READINGS TABLE
+        ============================== */
+
+        .table-container {
+
+            overflow-x: auto;
+
+            margin-top: 20px;
+
+        }
+
+
+        table {
+
+            width: 100%;
+
+            border-collapse: collapse;
+
+            background-color: white;
+
+        }
+
+
+        th,
+        td {
+
+            border: 1px solid #ddd;
+
+            padding: 10px;
+
+            text-align: center;
+
+        }
+
+
+        th {
+
+            background-color: #0077b6;
+
+            color: white;
+
+        }
+
+
+        tr:nth-child(even) {
+
+            background-color: #f2f2f2;
+
+        }
+
+
+        #loadingMessage {
+
+            color: #0077b6;
+
+            font-weight: bold;
+
+        }
+
+
+        /* ==============================
+           SYSTEM STATUS
+        ============================== */
+
+        .status-connected {
+
+            color: green;
+
+            font-weight: bold;
+
+        }
+
+
+        /* ==============================
+           POTABILITY PREDICTION
+        ============================== */
+
+        .prediction-section {
+            margin-bottom: 25px;
+        }
+
+        .prediction-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .prediction-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .prediction-field label {
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .prediction-field input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .prediction-button {
+            margin-top: 20px;
+        }
+
+        #predictionMessage {
+            margin-top: 18px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .prediction-result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            background-color: #f4f9fb;
+            border: 1px solid #d7eaf1;
+        }
+
+        .prediction-result p {
+            margin: 8px 0;
+        }
+
+        /* ==============================
+           PREDICTION HISTORY
+        ============================== */
+
+        .history-section {
+            margin-bottom: 25px;
+        }
+
+        .history-result-potable {
+            color: green;
+            font-weight: bold;
+        }
+
+        .history-result-not-potable {
+            color: #d00000;
+            font-weight: bold;
+        }
+
+        .history-loading {
+            color: #0077b6;
+            font-weight: bold;
+        }
+
+        /* ==============================
+           ALERT SERVICE
+        ============================== */
+
+        .alert-section {
+            margin-bottom: 25px;
+        }
+
+        .alert-summary {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .alert-summary-card {
+            flex: 1;
+            min-width: 200px;
+            background-color: #f4f9fb;
+            border: 1px solid #d7eaf1;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .alert-summary-card h3 {
+            margin: 0 0 8px 0;
+            color: #0077b6;
+        }
+
+        .alert-count {
+            font-size: 28px;
+            font-weight: bold;
+            color: #0077b6;
+        }
+
+        .alert-high {
+            color: #d00000;
+            font-weight: bold;
+        }
+
+        .alert-medium {
+            color: #d97706;
+            font-weight: bold;
+        }
+
+        .alert-read {
+            color: green;
+            font-weight: bold;
+        }
+
+        .alert-unread {
+            color: #d00000;
+            font-weight: bold;
+        }
+
+        .alert-action-button {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        #alertMessage {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* ==============================
+           SENSOR MANAGEMENT
+        ============================== */
+
+        .sensor-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr auto;
+            gap: 15px;
+            align-items: end;
+            margin-top: 20px;
+        }
+
+        .sensor-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sensor-field label {
+            font-weight: bold;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        .sensor-field input {
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        #sensorMessage {
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .active-status {
+            color: green;
+            font-weight: bold;
+        }
+
+        .inactive-status {
+            color: #d00000;
+            font-weight: bold;
+        }
+
+        .sensor-action-button {
+            padding: 8px 14px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 900px) {
+            .prediction-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* ==============================
+           RESPONSIVE DESIGN
+        ============================== */
+
+        @media (max-width: 700px) {
+
+            .container {
+
+                width: 95%;
+
+            }
+
+
+            .summary-card {
+
+                min-width: 100%;
+
+            }
+
+
+            .chart-box {
+
+                height: 300px;
+
+            }
+
+        }
+
+
+        /* ==============================
+           ANALYTICS DASHBOARD - MODULE 5
+        ============================== */
+
+        .analytics-section {
+            margin-bottom: 25px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .analytics-stat-card {
+            background-color: #f4f9fb;
+            border: 1px solid #d7eaf1;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .analytics-stat-card h3 {
+            margin: 0 0 8px 0;
+            color: #0077b6;
+            font-size: 17px;
+        }
+
+        .analytics-stat-value {
+            font-size: 27px;
+            font-weight: bold;
+            color: #0077b6;
+        }
+
+        .analytics-stat-detail {
+            margin-top: 7px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        .analytics-two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .analytics-panel {
+            background-color: #f4f9fb;
+            border: 1px solid #d7eaf1;
+            border-radius: 8px;
+            padding: 18px;
+        }
+
+        .analytics-panel h3 {
+            color: #0077b6;
+            margin-top: 0;
+        }
+
+        .drift-status {
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 12px;
+        }
+
+        .drift-stable {
+            color: green;
+        }
+
+        .drift-detected {
+            color: #d00000;
+        }
+
+        .drift-insufficient {
+            color: #d97706;
+        }
+
+        .threshold-number {
+            font-size: 26px;
+            font-weight: bold;
+            color: #d00000;
+        }
+
+        .analytics-chart-box {
+            position: relative;
+            height: 360px;
+            margin-top: 20px;
+        }
+
+        .analytics-loading {
+            color: #0077b6;
+            font-weight: bold;
+        }
+
+        @media (max-width: 900px) {
+            .analytics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .analytics-two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 700px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-chart-box {
+                height: 300px;
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+    <!-- ==========================================
+         HEADER
+    =========================================== -->
+
+    <div class="header">
+
+        <h1>
+            Water Quality Monitoring Dashboard
+        </h1>
+
+        <p>
+            Water Quality Analysis and Monitoring System
+        </p>
+
+        <div style="margin-top:15px;">
+            <span id="loggedInUser">Checking login...</span>
+            <button
+                onclick="logoutUser()"
+                style="margin-left:15px; background-color:white; color:#0077b6; padding:8px 18px; border-radius:5px; border:none; cursor:pointer; font-weight:bold;"
+            >
+                Logout
+            </button>
+        </div>
+
+    </div>
+
+
+
+    <div class="container">
+
+
+        <!-- ==========================================
+             SUMMARY CARDS
+        =========================================== -->
+
+        <div class="card-container">
+
+
+            <!-- TOTAL READINGS -->
+
+            <div class="card summary-card">
+
+                <h3>
+                    Total Readings
+                </h3>
+
+                <div
+                    class="stat"
+                    id="totalReadings"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+
+            <!-- AVERAGE PH -->
+
+            <div class="card summary-card">
+
+                <h3>
+                    Average pH
+                </h3>
+
+                <div
+                    class="stat"
+                    id="averagePH"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+
+            <!-- AVERAGE TURBIDITY -->
+
+            <div class="card summary-card">
+
+                <h3>
+                    Average Turbidity
+                </h3>
+
+                <div
+                    class="stat"
+                    id="averageTurbidity"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+
+            <!-- NUMBER OF SENSORS -->
+
+            <div class="card summary-card">
+
+                <h3>
+                    Sensors
+                </h3>
+
+                <div
+                    class="stat"
+                    id="totalSensors"
+                >
+                    0
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+
+        <br>
+
+
+
+        <!-- ==========================================
+             CSV UPLOAD
+        =========================================== -->
+
+        <div class="card upload-section">
+
+
+            <h2>
+                Upload Water Quality Dataset
+            </h2>
+
+
+            <p>
+                Select a CSV file containing water-quality
+                sensor readings.
+            </p>
+
+
+            <p>
+                Required columns:
+                <b>
+                    sensor_code, ph_level, turbidity
+                </b>
+            </p>
+
+
+            <p>
+                Optional column:
+                <b>
+                    timestamp
+                </b>
+            </p>
+
+
+            <input
+                type="file"
+                id="csvFile"
+                accept=".csv"
+            >
+
+
+            <br>
+
+
+            <button onclick="uploadCSV()">
+
+                Upload Dataset
+
+            </button>
+
+
+            <p id="uploadMessage"></p>
+
+
+        </div>
+
+
+
+        <!-- ==========================================
+             SENSOR MANAGEMENT
+        =========================================== -->
+
+        <div class="card">
+
+            <h2>Sensor Management</h2>
+
+            <p>
+                Register sensors, view their details, and manage
+                their active or inactive status.
+            </p>
+
+            <div class="sensor-form">
+
+                <div class="sensor-field">
+
+                    <label for="sensorCode">
+                        Sensor Code
+                    </label>
+
+                    <input
+                        type="text"
+                        id="sensorCode"
+                        placeholder="Example: SENSOR006"
+                    >
+
+                </div>
+
+                <div class="sensor-field">
+
+                    <label for="sensorLocation">
+                        Location
+                    </label>
+
+                    <input
+                        type="text"
+                        id="sensorLocation"
+                        placeholder="Example: Main Tank"
+                    >
+
+                </div>
+
+                <button onclick="addSensor()">
+                    Add Sensor
+                </button>
+
+            </div>
+
+            <p id="sensorMessage"></p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Sensor Code</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="sensorsTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             ALERT SERVICE
+        =========================================== -->
+
+        <div class="card alert-section">
+
+            <h2>Water Quality Alerts</h2>
+
+            <p>
+                Alerts generated when monitored water-quality
+                parameters cross the configured thresholds.
+            </p>
+
+            <div class="alert-summary">
+
+                <div class="alert-summary-card">
+                    <h3>Unread Alerts</h3>
+                    <div
+                        class="alert-count"
+                        id="unreadAlertCount"
+                    >
+                        0
+                    </div>
+                </div>
+
+                <div class="alert-summary-card">
+                    <h3>Total Alerts</h3>
+                    <div
+                        class="alert-count"
+                        id="totalAlertCount"
+                    >
+                        0
+                    </div>
+                </div>
+
+                <div class="alert-summary-card">
+                    <h3>Monitoring Thresholds</h3>
+                    <div id="alertThresholds">
+                        Loading...
+                    </div>
+                </div>
+
+            </div>
+
+            <p id="alertMessage" class="history-loading">
+                Loading alerts...
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Sensor Code</th>
+                            <th>Alert Type</th>
+                            <th>Severity</th>
+                            <th>Message</th>
+                            <th>pH</th>
+                            <th>Turbidity</th>
+                            <th>Status</th>
+                            <th>Timestamp</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="alertsTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+
+
+        <!-- ==========================================
+             MODULE 5 - ANALYTICS DASHBOARD
+        =========================================== -->
+
+        <div class="card analytics-section">
+
+            <h2>Analytics Dashboard</h2>
+
+            <p>
+                Analytical view of monitored water-quality readings,
+                including summary statistics, drift detection,
+                seasonality analysis, and threshold-breach analysis.
+            </p>
+
+            <p id="analyticsLoading" class="analytics-loading">
+                Loading analytics...
+            </p>
+
+            <!-- ANALYTICS SUMMARY -->
+
+            <h3>Exploratory Analysis</h3>
+
+            <div class="analytics-grid">
+
+                <div class="analytics-stat-card">
+                    <h3>Total Readings</h3>
+                    <div class="analytics-stat-value" id="analyticsTotalReadings">0</div>
+                </div>
+
+                <div class="analytics-stat-card">
+                    <h3>Average pH</h3>
+                    <div class="analytics-stat-value" id="analyticsAveragePH">0</div>
+                    <div class="analytics-stat-detail" id="analyticsPHRange">
+                        Min: -- | Max: --
+                    </div>
+                </div>
+
+                <div class="analytics-stat-card">
+                    <h3>Average Turbidity</h3>
+                    <div class="analytics-stat-value" id="analyticsAverageTurbidity">0</div>
+                    <div class="analytics-stat-detail" id="analyticsTurbidityRange">
+                        Min: -- | Max: --
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- DRIFT + THRESHOLD -->
+
+            <div class="analytics-two-column">
+
+                <div class="analytics-panel">
+
+                    <h3>Drift Detection</h3>
+
+                    <div>
+                        <strong>pH:</strong>
+                        <div id="phDriftStatus" class="drift-status drift-insufficient">
+                            Loading...
+                        </div>
+                        <div id="phDriftDetails">
+                            No drift data available.
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div>
+                        <strong>Turbidity:</strong>
+                        <div id="turbidityDriftStatus" class="drift-status drift-insufficient">
+                            Loading...
+                        </div>
+                        <div id="turbidityDriftDetails">
+                            No drift data available.
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="analytics-panel">
+
+                    <h3>Threshold-Breach Analysis</h3>
+
+                    <p>
+                        Configured monitoring thresholds:
+                    </p>
+
+                    <p id="analyticsThresholds">
+                        Loading...
+                    </p>
+
+                    <div class="analytics-grid" style="grid-template-columns: repeat(3, 1fr); margin-top: 10px;">
+
+                        <div>
+                            <strong>pH Breaches</strong>
+                            <div class="threshold-number" id="analyticsPHBreaches">0</div>
+                        </div>
+
+                        <div>
+                            <strong>Turbidity Breaches</strong>
+                            <div class="threshold-number" id="analyticsTurbidityBreaches">0</div>
+                        </div>
+
+                        <div>
+                            <strong>Total Breaches</strong>
+                            <div class="threshold-number" id="analyticsTotalBreaches">0</div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- SEASONALITY -->
+
+            <div class="analytics-panel" style="margin-top:20px;">
+
+                <h3>Seasonality Analysis</h3>
+
+                <p>
+                    Average pH and turbidity grouped by hour of day.
+                    This helps identify recurring time-based patterns
+                    in the available sensor readings.
+                </p>
+
+                <div class="analytics-chart-box">
+                    <canvas id="seasonalityChart"></canvas>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             PH CHART
+        =========================================== -->
+
+        <div class="chart-card">
+
+            <h2>
+                pH Level Trend
+            </h2>
+
+
+            <div class="chart-box">
+
+                <canvas id="phChart"></canvas>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==========================================
+             TURBIDITY CHART
+        =========================================== -->
+
+        <div class="chart-card">
+
+            <h2>
+                Turbidity Trend
+            </h2>
+
+
+            <div class="chart-box">
+
+                <canvas id="turbidityChart"></canvas>
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==========================================
+             WATER POTABILITY PREDICTION
+        =========================================== -->
+
+        <div class="card prediction-section">
+
+            <h2>Water Potability Prediction</h2>
+
+            <p>
+                Enter the water-quality parameters below to predict
+                whether the water is potable.
+            </p>
+
+            <div class="prediction-grid">
+
+                <div class="prediction-field">
+                    <label for="pred_ph">pH</label>
+                    <input type="number" id="pred_ph"
+                           step="any" placeholder="Enter pH">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_hardness">Hardness</label>
+                    <input type="number" id="pred_hardness"
+                           step="any" placeholder="Enter Hardness">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_solids">Solids</label>
+                    <input type="number" id="pred_solids"
+                           step="any" placeholder="Enter Solids">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_chloramines">Chloramines</label>
+                    <input type="number" id="pred_chloramines"
+                           step="any" placeholder="Enter Chloramines">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_sulfate">Sulfate</label>
+                    <input type="number" id="pred_sulfate"
+                           step="any" placeholder="Enter Sulfate">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_conductivity">Conductivity</label>
+                    <input type="number" id="pred_conductivity"
+                           step="any" placeholder="Enter Conductivity">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_organic_carbon">Organic Carbon</label>
+                    <input type="number" id="pred_organic_carbon"
+                           step="any" placeholder="Enter Organic Carbon">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_trihalomethanes">Trihalomethanes</label>
+                    <input type="number" id="pred_trihalomethanes"
+                           step="any" placeholder="Enter Trihalomethanes">
+                </div>
+
+                <div class="prediction-field">
+                    <label for="pred_turbidity">Turbidity</label>
+                    <input type="number" id="pred_turbidity"
+                           step="any" placeholder="Enter Turbidity">
+                </div>
+
+            </div>
+
+            <button class="prediction-button"
+                    onclick="predictPotability()">
+                Predict Water Potability
+            </button>
+
+            <div id="predictionMessage"></div>
+
+            <div id="predictionResult"
+                 class="prediction-result"
+                 style="display: none;">
+
+                <p>
+                    <strong>Result:</strong>
+                    <span id="predictionResultText"></span>
+                </p>
+
+                <p>
+                    <strong>Potable Probability:</strong>
+                    <span id="potableProbability"></span>%
+                </p>
+
+                <p>
+                    <strong>Not Potable Probability:</strong>
+                    <span id="notPotableProbability"></span>%
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             PREDICTION HISTORY
+        =========================================== -->
+
+        <div class="card history-section">
+
+            <h2>Potability Prediction History</h2>
+
+            <p>
+                Previous water-potability predictions generated by the system.
+            </p>
+
+            <p id="historyMessage" class="history-loading">
+                Loading prediction history...
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Result</th>
+                            <th>Potable Probability</th>
+                            <th>Not Potable Probability</th>
+                            <th>Timestamp</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="predictionHistoryTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+
+
+                <!-- ==========================================
+             WATER QUALITY READINGS
+        =========================================== -->
+
+        <div class="card">
+
+
+            <h2>
+                Water Quality Readings
+            </h2>
+
+
+            <p id="loadingMessage">
+
+                Loading readings...
+
+            </p>
+
+
+            <div class="table-container">
+
+
+                <table>
+
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                ID
+                            </th>
+
+                            <th>
+                                Sensor Code
+                            </th>
+
+                            <th>
+                                pH Level
+                            </th>
+
+                            <th>
+                                Turbidity
+                            </th>
+
+                            <th>
+                                Timestamp
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody id="readingsTable">
+
+                    </tbody>
+
+
+                </table>
+
+
+            </div>
+
+
+        </div>
+
+
+
+        <!-- ==========================================
+             SYSTEM STATUS
+        =========================================== -->
+
+        <div class="card">
+
+
+            <h2>
+                System Status
+            </h2>
+
+
+            <p>
+
+                Flask Server:
+
+                <span class="status-connected">
+                    Connected
+                </span>
+
+            </p>
+
+
+            <p>
+
+                MySQL Database:
+
+                <span class="status-connected">
+                    Connected
+                </span>
+
+            </p>
+
+
+        </div>
+
+
+    </div>
+
+
+
+    <!-- ==========================================
+         JAVASCRIPT
+    =========================================== -->
+
+    <script>
+
+
+        // ==========================================
+        // GLOBAL CHART VARIABLES
+        // ==========================================
+
+        let phChart = null;
+
+        let turbidityChart = null;
+        let seasonalityChart = null;
+
+
+
+        // ==========================================
+        // CHECK LOGIN SESSION
+        // ==========================================
+
+        async function checkLoginSession() {
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/session",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.logged_in) {
+
+                    window.location.href = "login.html";
+                    return false;
+                }
+
+                document.getElementById("loggedInUser").innerText =
+                    "Logged in as: " + result.username +
+                    " (" + result.role + ")";
+
+                return true;
+
+            } catch (error) {
+
+                console.error("Session check error:", error);
+
+                window.location.href = "login.html";
+                return false;
+            }
+        }
+
+
+        // ==========================================
+        // LOGOUT USER
+        // ==========================================
+
+        async function logoutUser() {
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/logout",
+                    {
+                        method: "POST",
+                        credentials: "include"
+                    }
+                );
+
+                if (response.ok) {
+
+                    window.location.href = "login.html";
+
+                } else {
+
+                    alert("Logout failed. Please try again.");
+                }
+
+            } catch (error) {
+
+                console.error("Logout error:", error);
+
+                alert("Cannot connect to Flask server.");
+            }
+        }
+
+
+        // ==========================================
+        // LOAD SENSORS
+        // ==========================================
+
+        async function loadSensors() {
+
+            const table =
+                document.getElementById("sensorsTable");
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/sensors",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const sensors = await response.json();
+
+                if (!response.ok) {
+
+                    if (response.status === 401) {
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    throw new Error(
+                        sensors.error ||
+                        "Unable to load sensors."
+                    );
+                }
+
+                table.innerHTML = "";
+
+                document.getElementById("totalSensors").innerText =
+                    sensors.length;
+
+                if (sensors.length === 0) {
+
+                    table.innerHTML = `
+                        <tr>
+                            <td colspan="5">
+                                No sensors registered.
+                            </td>
+                        </tr>
+                    `;
+
+                    return;
+                }
+
+                sensors.forEach(function(sensor) {
+
+                    const row =
+                        document.createElement("tr");
+
+                    const active =
+                        Number(sensor.is_active) === 1;
+
+                    const statusText =
+                        active ? "Active" : "Inactive";
+
+                    const statusClass =
+                        active
+                            ? "active-status"
+                            : "inactive-status";
+
+                    const actionText =
+                        active
+                            ? "Deactivate"
+                            : "Activate";
+
+                    row.innerHTML = `
+                        <td>${escapeHTML(sensor.id)}</td>
+                        <td>${escapeHTML(sensor.sensor_code)}</td>
+                        <td>${escapeHTML(sensor.location)}</td>
+                        <td>
+                            <span class="${statusClass}">
+                                ${statusText}
+                            </span>
+                        </td>
+                        <td>
+                            <button
+                                class="sensor-action-button"
+                                onclick="toggleSensorStatus(
+                                    '${encodeURIComponent(sensor.sensor_code)}',
+                                    ${active ? 1 : 0}
+                                )"
+                            >
+                                ${actionText}
+                            </button>
+                        </td>
+                    `;
+
+                    table.appendChild(row);
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    "Sensor loading error:",
+                    error
+                );
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="5">
+                            Unable to load sensors.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+
+        // ==========================================
+        // ADD NEW SENSOR
+        // ==========================================
+
+        async function addSensor() {
+
+            const sensorCode =
+                document.getElementById(
+                    "sensorCode"
+                ).value.trim();
+
+            const location =
+                document.getElementById(
+                    "sensorLocation"
+                ).value.trim();
+
+            const message =
+                document.getElementById(
+                    "sensorMessage"
+                );
+
+            if (
+                sensorCode === "" ||
+                location === ""
+            ) {
+
+                message.innerText =
+                    "Please enter sensor code and location.";
+
+                message.style.color = "red";
+
+                return;
+            }
+
+            message.innerText =
+                "Adding sensor...";
+
+            message.style.color =
+                "#0077b6";
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/sensors",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+                        body: JSON.stringify({
+                            sensor_code: sensorCode,
+                            location: location
+                        })
+                    }
+                );
+
+                const result =
+                    await response.json();
+
+                if (response.ok) {
+
+                    message.innerText =
+                        result.message;
+
+                    message.style.color =
+                        "green";
+
+                    document.getElementById(
+                        "sensorCode"
+                    ).value = "";
+
+                    document.getElementById(
+                        "sensorLocation"
+                    ).value = "";
+
+                    loadSensors();
+
+                } else {
+
+                    message.innerText =
+                        result.error ||
+                        "Unable to add sensor.";
+
+                    message.style.color =
+                        "red";
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Add sensor error:",
+                    error
+                );
+
+                message.innerText =
+                    "Cannot connect to Flask server.";
+
+                message.style.color =
+                    "red";
+            }
+        }
+
+
+        // ==========================================
+        // ACTIVATE / DEACTIVATE SENSOR
+        // ==========================================
+
+        async function toggleSensorStatus(
+            encodedSensorCode,
+            currentStatus
+        ) {
+
+            const sensorCode =
+                decodeURIComponent(
+                    encodedSensorCode
+                );
+
+            const newStatus =
+                Number(currentStatus) === 1
+                    ? 0
+                    : 1;
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/sensors/" +
+                    encodeURIComponent(sensorCode),
+                    {
+                        method: "PUT",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        },
+                        body: JSON.stringify({
+                            is_active:
+                                newStatus
+                        })
+                    }
+                );
+
+                const result =
+                    await response.json();
+
+                const message =
+                    document.getElementById(
+                        "sensorMessage"
+                    );
+
+                if (response.ok) {
+
+                    message.innerText =
+                        result.message;
+
+                    message.style.color =
+                        "green";
+
+                    loadSensors();
+
+                } else {
+
+                    message.innerText =
+                        result.error ||
+                        "Unable to update sensor.";
+
+                    message.style.color =
+                        "red";
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Sensor status error:",
+                    error
+                );
+
+                const message =
+                    document.getElementById(
+                        "sensorMessage"
+                    );
+
+                message.innerText =
+                    "Cannot connect to Flask server.";
+
+                message.style.color =
+                    "red";
+            }
+        }
+
+
+        // ==========================================
+        // ESCAPE HTML
+        // ==========================================
+
+        function escapeHTML(value) {
+
+            return String(value)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+
+        // ==========================================
+        // UPLOAD CSV
+        // ==========================================
+
+        async function uploadCSV() {
+
+
+            const fileInput =
+                document.getElementById("csvFile");
+
+
+            const message =
+                document.getElementById(
+                    "uploadMessage"
+                );
+
+
+            // Check whether a file was selected
+
+            if (!fileInput.files.length) {
+
+                message.innerText =
+                    "Please select a CSV file.";
+
+                return;
+
+            }
+
+
+            const file =
+                fileInput.files[0];
+
+
+            // Check file extension
+
+            if (
+                !file.name
+                    .toLowerCase()
+                    .endsWith(".csv")
+            ) {
+
+                message.innerText =
+                    "Please select a CSV file.";
+
+                return;
+
+            }
+
+
+            // Create FormData
+
+            const formData =
+                new FormData();
+
+
+            formData.append(
+                "file",
+                file
+            );
+
+
+            message.innerText =
+                "Uploading dataset...";
+
+
+            try {
+
+
+                const response =
+                    await fetch(
+                        "http://127.0.0.1:5000/api/upload-readings",
+                        {
+                            method: "POST",
+                            credentials: "include",
+                            body: formData
+                        }
+                    );
+
+
+                const result =
+                    await response.json();
+
+
+                if (response.ok) {
+
+
+                    message.innerText =
+                        result.message +
+                        " " +
+                        result.records_inserted +
+                        " records inserted.";
+
+
+                    // Refresh dashboard
+
+                    loadReadings();
+                    loadSensors();
+                    loadAlertService();
+
+
+                }
+
+                else {
+
+
+                    message.innerText =
+                        "Error: " +
+                        (
+                            result.error ||
+                            "Upload failed."
+                        );
+
+
+                }
+
+
+            }
+
+            catch (error) {
+
+
+                message.innerText =
+                    "Cannot connect to Flask server.";
+
+
+                console.error(error);
+
+
+            }
+
+        }
+
+
+
+        // ==========================================
+        // LOAD READINGS FROM MYSQL
+        // ==========================================
+
+        async function loadReadings() {
+
+
+            const table =
+                document.getElementById(
+                    "readingsTable"
+                );
+
+
+            const loading =
+                document.getElementById(
+                    "loadingMessage"
+                );
+
+
+            try {
+
+
+                const response =
+                    await fetch(
+                        "http://127.0.0.1:5000/api/readings",
+                        {
+                            credentials: "include"
+                        }
+                    );
+
+
+                const readings =
+                    await response.json();
+
+
+                table.innerHTML = "";
+
+
+                // Check API response
+
+                if (!response.ok) {
+
+
+                    loading.innerText =
+                        "Unable to load readings.";
+
+
+                    return;
+
+                }
+
+
+                // No data
+
+                if (
+                    !Array.isArray(readings) ||
+                    readings.length === 0
+                ) {
+
+
+                    loading.innerText =
+                        "No readings available.";
+
+
+                    document.getElementById(
+                        "totalReadings"
+                    ).innerText = "0";
+
+
+                    document.getElementById(
+                        "averagePH"
+                    ).innerText = "0";
+
+
+                    document.getElementById(
+                        "averageTurbidity"
+                    ).innerText = "0";
+
+
+                    document.getElementById(
+                        "totalSensors"
+                    ).innerText = "0";
+
+
+                    return;
+
+                }
+
+
+
+                // ==================================
+                // TOTAL READINGS
+                // ==================================
+
+                const total =
+                    readings.length;
+
+
+                document.getElementById(
+                    "totalReadings"
+                ).innerText =
+                    total;
+
+
+
+                // ==================================
+                // CALCULATE AVERAGE PH
+                // ==================================
+
+                let phSum = 0;
+
+                let phCount = 0;
+
+
+
+                // ==================================
+                // CALCULATE AVERAGE TURBIDITY
+                // ==================================
+
+                let turbiditySum = 0;
+
+                let turbidityCount = 0;
+
+
+
+                // ==================================
+                // UNIQUE SENSORS
+                // ==================================
+
+                const sensors =
+                    new Set();
+
+
+
+                readings.forEach(
+                    function(reading) {
+
+
+                        // pH
+
+                        const ph =
+                            parseFloat(
+                                reading.ph_level
+                            );
+
+
+                        if (!isNaN(ph)) {
+
+                            phSum += ph;
+
+                            phCount++;
+
+                        }
+
+
+
+                        // Turbidity
+
+                        const turbidity =
+                            parseFloat(
+                                reading.turbidity
+                            );
+
+
+                        if (!isNaN(turbidity)) {
+
+                            turbiditySum +=
+                                turbidity;
+
+                            turbidityCount++;
+
+                        }
+
+
+
+                        // Sensor
+
+                        if (
+                            reading.sensor_code
+                        ) {
+
+                            sensors.add(
+                                reading.sensor_code
+                            );
+
+                        }
+
+                    }
+                );
+
+
+
+                // ==================================
+                // DISPLAY AVERAGES
+                // ==================================
+
+                const averagePH =
+                    phCount > 0
+                        ? phSum / phCount
+                        : 0;
+
+
+                const averageTurbidity =
+                    turbidityCount > 0
+                        ? turbiditySum /
+                          turbidityCount
+                        : 0;
+
+
+
+                document.getElementById(
+                    "averagePH"
+                ).innerText =
+                    averagePH.toFixed(2);
+
+
+
+                document.getElementById(
+                    "averageTurbidity"
+                ).innerText =
+                    averageTurbidity.toFixed(2);
+
+
+
+                document.getElementById(
+                    "totalSensors"
+                ).innerText =
+                    sensors.size;
+
+
+
+                // ==================================
+                // STATUS
+                // ==================================
+
+                loading.innerText =
+                    "Total readings: " +
+                    readings.length;
+
+
+
+                // ==================================
+                // DISPLAY TABLE
+                // ==================================
+
+                readings.forEach(
+                    function(reading) {
+
+
+                        const row =
+                            document.createElement(
+                                "tr"
+                            );
+
+
+                        row.innerHTML = `
+
+                            <td>
+                                ${reading.id}
+                            </td>
+
+                            <td>
+                                ${reading.sensor_code}
+                            </td>
+
+                            <td>
+                                ${reading.ph_level}
+                            </td>
+
+                            <td>
+                                ${reading.turbidity}
+                            </td>
+
+                            <td>
+                                ${reading.timestamp}
+                            </td>
+
+                        `;
+
+
+                        table.appendChild(row);
+
+
+                    }
+                );
+
+
+
+                // ==================================
+                // CREATE CHARTS
+                // ==================================
+
+                createCharts(readings);
+
+
+            }
+
+
+            catch (error) {
+
+
+                loading.innerText =
+                    "Unable to connect to Flask server.";
+
+
+                console.error(error);
+
+
+            }
+
+        }
+
+
+
+        // ==========================================
+        // CREATE CHARTS
+        // ==========================================
+
+        function createCharts(readings) {
+
+
+            // Reverse data so oldest readings
+            // appear first
+
+            const chartData =
+                [...readings].reverse();
+
+
+
+            // ==================================
+            // LABELS
+            // ==================================
+
+            const labels =
+                chartData.map(
+                    function(reading) {
+
+                        return reading.timestamp;
+
+                    }
+                );
+
+
+
+            // ==================================
+            // PH VALUES
+            // ==================================
+
+            const phValues =
+                chartData.map(
+                    function(reading) {
+
+                        return parseFloat(
+                            reading.ph_level
+                        );
+
+                    }
+                );
+
+
+
+            // ==================================
+            // TURBIDITY VALUES
+            // ==================================
+
+            const turbidityValues =
+                chartData.map(
+                    function(reading) {
+
+                        return parseFloat(
+                            reading.turbidity
+                        );
+
+                    }
+                );
+
+
+
+            // ==================================
+            // PH CHART
+            // ==================================
+
+            const phCanvas =
+                document.getElementById(
+                    "phChart"
+                );
+
+
+            // Destroy old chart
+
+            if (phChart) {
+
+                phChart.destroy();
+
+            }
+
+
+
+            phChart =
+                new Chart(
+                    phCanvas,
+                    {
+
+                        type: "line",
+
+
+                        data: {
+
+                            labels: labels,
+
+
+                            datasets: [
+
+                                {
+
+                                    label:
+                                        "pH Level",
+
+                                    data:
+                                        phValues,
+
+                                    tension:
+                                        0.2,
+
+                                    borderWidth:
+                                        2,
+
+                                    pointRadius:
+                                        2
+
+                                }
+
+                            ]
+
+                        },
+
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio:
+                                false,
+
+
+                            scales: {
+
+                                x: {
+
+                                    title: {
+
+                                        display: true,
+
+                                        text:
+                                            "Timestamp"
+
+                                    }
+
+                                },
+
+
+                                y: {
+
+                                    title: {
+
+                                        display: true,
+
+                                        text:
+                                            "pH Level"
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+                );
+
+
+
+            // ==================================
+            // TURBIDITY CHART
+            // ==================================
+
+            const turbidityCanvas =
+                document.getElementById(
+                    "turbidityChart"
+                );
+
+
+            // Destroy old chart
+
+            if (turbidityChart) {
+
+                turbidityChart.destroy();
+
+            }
+
+
+
+            turbidityChart =
+                new Chart(
+                    turbidityCanvas,
+                    {
+
+                        type: "line",
+
+
+                        data: {
+
+                            labels: labels,
+
+
+                            datasets: [
+
+                                {
+
+                                    label:
+                                        "Turbidity",
+
+                                    data:
+                                        turbidityValues,
+
+                                    tension:
+                                        0.2,
+
+                                    borderWidth:
+                                        2,
+
+                                    pointRadius:
+                                        2
+
+                                }
+
+                            ]
+
+                        },
+
+
+                        options: {
+
+                            responsive: true,
+
+                            maintainAspectRatio:
+                                false,
+
+
+                            scales: {
+
+                                x: {
+
+                                    title: {
+
+                                        display: true,
+
+                                        text:
+                                            "Timestamp"
+
+                                    }
+
+                                },
+
+
+                                y: {
+
+                                    title: {
+
+                                        display: true,
+
+                                        text:
+                                            "Turbidity"
+
+                                    }
+
+                                }
+
+                            }
+
+                        }
+
+                    }
+                );
+
+
+        }
+
+
+
+        // ==========================================
+        // LOAD ALERT SUMMARY
+        // ==========================================
+
+        async function loadAlertSummary() {
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/alerts/summary",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    if (response.status === 401) {
+
+                        window.location.href = "login.html";
+
+                        return;
+                    }
+
+                    throw new Error(
+                        result.error ||
+                        "Unable to load alert summary."
+                    );
+                }
+
+                const summary = result.summary || result;
+
+                document.getElementById(
+                    "unreadAlertCount"
+                ).innerText =
+                    summary.unread_alerts ??
+                    summary.unread ??
+                    0;
+
+                document.getElementById(
+                    "totalAlertCount"
+                ).innerText =
+                    summary.total_alerts ??
+                    summary.total ??
+                    0;
+
+            } catch (error) {
+
+                console.error(
+                    "Alert summary error:",
+                    error
+                );
+
+                document.getElementById(
+                    "unreadAlertCount"
+                ).innerText = "0";
+
+                document.getElementById(
+                    "totalAlertCount"
+                ).innerText = "0";
+            }
+        }
+
+
+        // ==========================================
+        // LOAD WATER QUALITY ALERTS
+        // ==========================================
+
+        async function loadAlerts() {
+
+            const table =
+                document.getElementById("alertsTable");
+
+            const message =
+                document.getElementById("alertMessage");
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/alerts",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    if (response.status === 401) {
+
+                        window.location.href = "login.html";
+
+                        return;
+                    }
+
+                    throw new Error(
+                        result.error ||
+                        "Unable to load alerts."
+                    );
+                }
+
+                /*
+                 * The backend may return either:
+                 *   [ ...alerts ]
+                 * or:
+                 *   { alerts: [ ...alerts ] }
+                 */
+                const alerts =
+                    Array.isArray(result)
+                        ? result
+                        : (result.alerts || []);
+
+                table.innerHTML = "";
+
+                if (alerts.length === 0) {
+
+                    message.innerText =
+                        "No water-quality alerts available.";
+
+                    table.innerHTML = `
+                        <tr>
+                            <td colspan="10">
+                                No threshold breaches detected.
+                            </td>
+                        </tr>
+                    `;
+
+                    loadAlertSummary();
+                    return;
+                }
+
+                message.innerText =
+                    "Showing " +
+                    alerts.length +
+                    " recent alert(s).";
+
+                alerts.forEach(function(alert) {
+
+                    const row =
+                        document.createElement("tr");
+
+                    const severity =
+                        String(
+                            alert.severity || ""
+                        ).toUpperCase();
+
+                    let severityClass = "";
+
+                    if (severity === "HIGH") {
+                        severityClass = "alert-high";
+                    } else if (
+                        severity === "MEDIUM"
+                    ) {
+                        severityClass = "alert-medium";
+                    }
+
+                    const isRead =
+                        Number(
+                            alert.is_read ??
+                            alert.read_status ??
+                            0
+                        ) === 1;
+
+                    const statusText =
+                        isRead ? "Read" : "Unread";
+
+                    const statusClass =
+                        isRead
+                            ? "alert-read"
+                            : "alert-unread";
+
+                    const alertId =
+                        alert.id ??
+                        alert.alert_id;
+
+                    const actionHTML =
+                        isRead
+                            ? `<span class="alert-read">Completed</span>`
+                            : `
+                                <button
+                                    class="alert-action-button"
+                                    onclick="markAlertAsRead(${Number(alertId)})"
+                                >
+                                    Mark as Read
+                                </button>
+                              `;
+
+                    row.innerHTML = `
+
+                        <td>
+                            ${escapeHTML(alertId ?? "")}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(
+                                alert.sensor_code || ""
+                            )}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(
+                                alert.alert_type ||
+                                alert.type ||
+                                ""
+                            )}
+                        </td>
+
+                        <td>
+                            <span class="${severityClass}">
+                                ${escapeHTML(
+                                    alert.severity || ""
+                                )}
+                            </span>
+                        </td>
+
+                        <td>
+                            ${escapeHTML(
+                                alert.message || ""
+                            )}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(
+                                alert.ph_level ??
+                                alert.ph ??
+                                ""
+                            )}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(
+                                alert.turbidity ?? ""
+                            )}
+                        </td>
+
+                        <td>
+                            <span class="${statusClass}">
+                                ${statusText}
+                            </span>
+                        </td>
+
+                        <td>
+                            ${escapeHTML(
+                                alert.timestamp || ""
+                            )}
+                        </td>
+
+                        <td>
+                            ${actionHTML}
+                        </td>
+
+                    `;
+
+                    table.appendChild(row);
+
+                });
+
+                loadAlertSummary();
+
+            } catch (error) {
+
+                console.error(
+                    "Alert loading error:",
+                    error
+                );
+
+                message.innerText =
+                    "Unable to load water-quality alerts.";
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="10">
+                            Alert data could not be loaded.
+                        </td>
+                    </tr>
+                `;
+
+            }
+
+        }
+
+
+        // ==========================================
+        // MARK ALERT AS READ
+        // ==========================================
+
+        async function markAlertAsRead(alertId) {
+
+            if (!alertId) {
+                return;
+            }
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/alerts/" +
+                    encodeURIComponent(alertId) +
+                    "/read",
+                    {
+                        method: "PUT",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type":
+                                "application/json"
+                        }
+                    }
+                );
+
+                const result =
+                    await response.json();
+
+                if (!response.ok) {
+
+                    if (response.status === 401) {
+
+                        window.location.href = "login.html";
+
+                        return;
+                    }
+
+                    alert(
+                        result.error ||
+                        "Unable to mark alert as read."
+                    );
+
+                    return;
+                }
+
+                loadAlerts();
+
+            } catch (error) {
+
+                console.error(
+                    "Mark alert as read error:",
+                    error
+                );
+
+                alert(
+                    "Cannot connect to Flask server."
+                );
+            }
+        }
+
+
+        // ==========================================
+        // LOAD ALERT THRESHOLDS
+        // ==========================================
+
+        async function loadAlertThresholds() {
+
+            const element =
+                document.getElementById(
+                    "alertThresholds"
+                );
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/alerts",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const result =
+                    await response.json();
+
+                if (!response.ok) {
+                    return;
+                }
+
+                const thresholds =
+                    result.thresholds || null;
+
+                if (thresholds) {
+
+                    const ph =
+                        thresholds.ph || {};
+
+                    const turbidity =
+                        thresholds.turbidity || {};
+
+                    element.innerHTML = `
+                        pH: below
+                        ${escapeHTML(
+                            ph.min ?? "6.5"
+                        )}
+                        or above
+                        ${escapeHTML(
+                            ph.max ?? "8.5"
+                        )}
+                        <br>
+                        Turbidity: above
+                        ${escapeHTML(
+                            turbidity.max ?? "5.0"
+                        )}
+                    `;
+
+                } else {
+
+                    element.innerHTML = `
+                        pH: 6.5 – 8.5<br>
+                        Turbidity: ≤ 5.0
+                    `;
+
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Threshold loading error:",
+                    error
+                );
+
+                element.innerHTML = `
+                    pH: 6.5 – 8.5<br>
+                    Turbidity: ≤ 5.0
+                `;
+            }
+        }
+
+
+        // ==========================================
+        // LOAD ALERT DATA
+        // ==========================================
+
+        async function loadAlertService() {
+
+            await loadAlerts();
+            await loadAlertThresholds();
+
+        }
+
+
+
+        // ==========================================
+        // MODULE 5 - LOAD ANALYTICS
+        // ==========================================
+
+        async function loadAnalytics() {
+
+            const loading =
+                document.getElementById("analyticsLoading");
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/analytics",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+
+                    if (response.status === 401) {
+                        window.location.href = "login.html";
+                        return;
+                    }
+
+                    throw new Error(
+                        result.error ||
+                        "Unable to load analytics."
+                    );
+                }
+
+                const summary = result.summary || {};
+                const drift = result.drift || {};
+                const seasonality = result.seasonality || [];
+                const breaches = result.threshold_breaches || {};
+                const thresholds = result.thresholds || {};
+
+                // ------------------------------------------
+                // EXPLORATORY ANALYSIS
+                // ------------------------------------------
+
+                document.getElementById(
+                    "analyticsTotalReadings"
+                ).innerText =
+                    summary.total_readings ?? 0;
+
+                document.getElementById(
+                    "analyticsAveragePH"
+                ).innerText =
+                    summary.average_ph ?? "--";
+
+                document.getElementById(
+                    "analyticsPHRange"
+                ).innerText =
+                    "Min: " +
+                    (summary.minimum_ph ?? "--") +
+                    " | Max: " +
+                    (summary.maximum_ph ?? "--");
+
+                document.getElementById(
+                    "analyticsAverageTurbidity"
+                ).innerText =
+                    summary.average_turbidity ?? "--";
+
+                document.getElementById(
+                    "analyticsTurbidityRange"
+                ).innerText =
+                    "Min: " +
+                    (summary.minimum_turbidity ?? "--") +
+                    " | Max: " +
+                    (summary.maximum_turbidity ?? "--");
+
+                // ------------------------------------------
+                // DRIFT DETECTION
+                // ------------------------------------------
+
+                displayDrift(
+                    "ph",
+                    drift.ph || {}
+                );
+
+                displayDrift(
+                    "turbidity",
+                    drift.turbidity || {}
+                );
+
+                // ------------------------------------------
+                // THRESHOLD BREACHES
+                // ------------------------------------------
+
+                document.getElementById(
+                    "analyticsPHBreaches"
+                ).innerText =
+                    breaches.ph_breaches ?? 0;
+
+                document.getElementById(
+                    "analyticsTurbidityBreaches"
+                ).innerText =
+                    breaches.turbidity_breaches ?? 0;
+
+                document.getElementById(
+                    "analyticsTotalBreaches"
+                ).innerText =
+                    breaches.total_breaches ?? 0;
+
+                document.getElementById(
+                    "analyticsThresholds"
+                ).innerHTML =
+                    "pH: below " +
+                    escapeHTML(thresholds.ph_min ?? 6.5) +
+                    " or above " +
+                    escapeHTML(thresholds.ph_max ?? 8.5) +
+                    "<br>" +
+                    "Turbidity: above " +
+                    escapeHTML(thresholds.turbidity_max ?? 5.0);
+
+                // ------------------------------------------
+                // SEASONALITY CHART
+                // ------------------------------------------
+
+                createSeasonalityChart(
+                    seasonality
+                );
+
+                loading.innerText =
+                    "Analytics loaded successfully.";
+
+                loading.style.color = "green";
+
+            } catch (error) {
+
+                console.error(
+                    "Analytics loading error:",
+                    error
+                );
+
+                loading.innerText =
+                    "Unable to load analytics.";
+
+                loading.style.color = "red";
+            }
+        }
+
+
+        // ==========================================
+        // DISPLAY DRIFT INFORMATION
+        // ==========================================
+
+        function displayDrift(type, data) {
+
+            const statusElement =
+                document.getElementById(
+                    type === "ph"
+                        ? "phDriftStatus"
+                        : "turbidityDriftStatus"
+                );
+
+            const detailsElement =
+                document.getElementById(
+                    type === "ph"
+                        ? "phDriftDetails"
+                        : "turbidityDriftDetails"
+                );
+
+            const status =
+                String(
+                    data.status ||
+                    "INSUFFICIENT DATA"
+                ).toUpperCase();
+
+            statusElement.innerText = status;
+
+            statusElement.className =
+                "drift-status " +
+                (
+                    status === "STABLE"
+                        ? "drift-stable"
+                        : status === "DRIFT DETECTED"
+                            ? "drift-detected"
+                            : "drift-insufficient"
+                );
+
+            if (
+                status === "INSUFFICIENT DATA"
+            ) {
+
+                detailsElement.innerText =
+                    "Not enough readings for drift analysis.";
+
+                return;
+            }
+
+            const firstAverage =
+                data.first_average ??
+                data.first_period_average;
+
+            const secondAverage =
+                data.second_average ??
+                data.second_period_average;
+
+            const percentageChange =
+                data.percentage_change ??
+                data.percent_change;
+
+            const slope =
+                data.slope;
+
+            detailsElement.innerHTML =
+                "First-period average: " +
+                escapeHTML(
+                    firstAverage ?? "--"
+                ) +
+                "<br>" +
+                "Second-period average: " +
+                escapeHTML(
+                    secondAverage ?? "--"
+                ) +
+                "<br>" +
+                "Percentage change: " +
+                escapeHTML(
+                    percentageChange ?? "--"
+                ) +
+                "%" +
+                (
+                    slope !== undefined
+                        ? "<br>Trend slope: " +
+                          escapeHTML(slope)
+                        : ""
+                );
+        }
+
+
+        // ==========================================
+        // CREATE SEASONALITY CHART
+        // ==========================================
+
+        function createSeasonalityChart(
+            seasonality
+        ) {
+
+            const canvas =
+                document.getElementById(
+                    "seasonalityChart"
+                );
+
+            if (seasonalityChart) {
+                seasonalityChart.destroy();
+            }
+
+            const labels =
+                seasonality.map(
+                    item =>
+                        String(item.hour).padStart(2, "0") +
+                        ":00"
+                );
+
+            const phValues =
+                seasonality.map(
+                    item =>
+                        Number(item.average_ph)
+                );
+
+            const turbidityValues =
+                seasonality.map(
+                    item =>
+                        Number(item.average_turbidity)
+                );
+
+            seasonalityChart =
+                new Chart(
+                    canvas,
+                    {
+                        type: "line",
+
+                        data: {
+                            labels: labels,
+
+                            datasets: [
+                                {
+                                    label: "Average pH",
+                                    data: phValues,
+                                    tension: 0.2,
+                                    borderWidth: 2,
+                                    pointRadius: 3
+                                },
+                                {
+                                    label: "Average Turbidity",
+                                    data: turbidityValues,
+                                    tension: 0.2,
+                                    borderWidth: 2,
+                                    pointRadius: 3
+                                }
+                            ]
+                        },
+
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+
+                            scales: {
+                                x: {
+                                    title: {
+                                        display: true,
+                                        text: "Hour of Day"
+                                    }
+                                },
+
+                                y: {
+                                    title: {
+                                        display: true,
+                                        text: "Average Value"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                );
+        }
+
+
+        // ==========================================
+        // LOAD POTABILITY PREDICTION HISTORY
+        // ==========================================
+
+        async function loadPredictionHistory() {
+
+            const table =
+                document.getElementById(
+                    "predictionHistoryTable"
+                );
+
+            const message =
+                document.getElementById(
+                    "historyMessage"
+                );
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/prediction-history",
+                    {
+                        method: "GET",
+                        credentials: "include"
+                    }
+                );
+
+                const result =
+                    await response.json();
+
+                if (!response.ok) {
+
+                    if (response.status === 401) {
+
+                        window.location.href =
+                            "login.html";
+
+                        return;
+                    }
+
+                    throw new Error(
+                        result.error ||
+                        "Unable to load prediction history."
+                    );
+                }
+
+                table.innerHTML = "";
+
+                const history =
+                    result.history || [];
+
+                if (history.length === 0) {
+
+                    message.innerText =
+                        "No prediction history available.";
+
+                    return;
+                }
+
+                message.innerText =
+                    "Showing " +
+                    history.length +
+                    " recent prediction(s).";
+
+                history.forEach(function(item) {
+
+                    const row =
+                        document.createElement("tr");
+
+                    const resultClass =
+                        item.result === "POTABLE"
+                            ? "history-result-potable"
+                            : "history-result-not-potable";
+
+                    row.innerHTML = `
+
+                        <td>
+                            ${escapeHTML(item.id)}
+                        </td>
+
+                        <td>
+                            ${escapeHTML(item.username || "")}
+                        </td>
+
+                        <td>
+                            <span class="${resultClass}">
+                                ${escapeHTML(item.result)}
+                            </span>
+                        </td>
+
+                        <td>
+                            ${escapeHTML(item.potable_probability)}%
+                        </td>
+
+                        <td>
+                            ${escapeHTML(item.not_potable_probability)}%
+                        </td>
+
+                        <td>
+                            ${escapeHTML(item.timestamp)}
+                        </td>
+
+                    `;
+
+                    table.appendChild(row);
+
+                });
+
+            } catch (error) {
+
+                console.error(
+                    "Prediction history error:",
+                    error
+                );
+
+                message.innerText =
+                    "Unable to load prediction history.";
+
+                table.innerHTML = `
+                    <tr>
+                        <td colspan="6">
+                            Prediction history could not be loaded.
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+
+        // ==========================================
+        // WATER POTABILITY PREDICTION
+        // ==========================================
+
+        async function predictPotability() {
+
+            const message =
+                document.getElementById("predictionMessage");
+
+            const resultBox =
+                document.getElementById("predictionResult");
+
+            const resultText =
+                document.getElementById("predictionResultText");
+
+            const potableProbability =
+                document.getElementById("potableProbability");
+
+            const notPotableProbability =
+                document.getElementById("notPotableProbability");
+
+            const values = {
+                ph: document.getElementById("pred_ph").value,
+                Hardness: document.getElementById("pred_hardness").value,
+                Solids: document.getElementById("pred_solids").value,
+                Chloramines: document.getElementById("pred_chloramines").value,
+                Sulfate: document.getElementById("pred_sulfate").value,
+                Conductivity: document.getElementById("pred_conductivity").value,
+                Organic_carbon: document.getElementById("pred_organic_carbon").value,
+                Trihalomethanes: document.getElementById("pred_trihalomethanes").value,
+                Turbidity: document.getElementById("pred_turbidity").value
+            };
+
+            for (const key in values) {
+                if (values[key] === "") {
+                    message.innerText = "Please enter all water-quality values.";
+                    resultBox.style.display = "none";
+                    return;
+                }
+            }
+
+            message.innerText = "Predicting water potability...";
+            resultBox.style.display = "none";
+
+            const data = {};
+
+            for (const key in values) {
+                data[key] = parseFloat(values[key]);
+            }
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:5000/api/predict",
+                    {
+                        method: "POST",
+                        credentials: "include",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(data)
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok || !result.success) {
+                    message.innerText =
+                        "Prediction failed: " +
+                        (result.message || "Unknown error");
+                    return;
+                }
+
+                message.innerText =
+                    "Prediction completed successfully.";
+
+                resultText.innerText = result.result;
+                potableProbability.innerText =
+                    result.potable_probability;
+                notPotableProbability.innerText =
+                    result.not_potable_probability;
+
+                resultBox.style.display = "block";
+
+                // Refresh prediction history after saving
+                // the new prediction in the backend.
+                loadPredictionHistory();
+
+            } catch (error) {
+
+                message.innerText =
+                    "Cannot connect to Flask server.";
+
+                resultBox.style.display = "none";
+
+                console.error(error);
+            }
+        }
+
+
+        // ==========================================
+        // LOAD DATA WHEN DASHBOARD OPENS
+        // ==========================================
+
+        window.onload =
+            async function() {
+
+                const loggedIn =
+                    await checkLoginSession();
+
+                if (loggedIn) {
+
+                    loadReadings();
+                    loadSensors();
+                    loadPredictionHistory();
+                    loadAlertService();
+                    loadAnalytics();
+                    loadAnalytics();
+
+                }
+
+            };
+
+
+    </script>
+
+
+</body>
+
+</html>

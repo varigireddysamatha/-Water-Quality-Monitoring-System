@@ -1,0 +1,30 @@
+Steps to run the project:
+
+1. first open MySQL workbench. connect with MySQL connections and enter the password to activate
+2. open the project folder and open CMD and run:python run.py
+ then we get a message like active *  Running on http://127.0.0.1:5000
+
+3.activate the virtual environment venv:
+* open 3-1 project folder and open CMD
+*type: venv\Scripts\activate
+you should see:
+ (venv) C:\Users\varig\OneDrive\Desktop\3-1project>
+4. MySQL connection to DB:
+  run this in venv in project folder: python test_db.py
+ start the flask backend: python run.py
+
+CMD 1 — Flask:
+
+cd "C:\Users\varig\OneDrive\Desktop\3-1project"
+venv\Scripts\activate
+python run.py
+
+CMD 2 — Dashboard:
+
+cd "C:\Users\varig\OneDrive\Desktop\3-1project"
+venv\Scripts\activate
+python -m http.server 5500
+
+Open:
+
+http://127.0.0.1:5500/dashboard.html

@@ -1,0 +1,25 @@
+important data related to project:
+cursor = conn.cursor()
+    print("Successfully connected to the database!")
+
+    # 2. Insert Data safely using parameters
+    query = """
+    INSERT INTO sensors (sensor_code, location, is_active) 
+    VALUES (%s, %s, %s)
+    """
+    values = ("S1", "Lake Point A", 1)
+    
+    cursor.execute(query, values)
+    conn.commit()  # <-- Always commit to save changes to the database
+    print(f"Successfully inserted {cursor.rowcount} row(s).")
+
+except mysql.connector.Error as err:
+    print(f"Error: {err}")
+
+finally:
+    # 3. Always close connections when done
+    if 'cursor' in locals():
+        cursor.close()
+    if 'conn' in locals() and conn.is_connected():
+        conn.close()
+Use code with caution.Are you ready to test the mysql -u root -p command in a fresh Command Prompt window now, or would you like to verify if your database table structure is ready to accept data?

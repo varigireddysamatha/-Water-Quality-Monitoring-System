@@ -1,0 +1,314 @@
+SLIDE 1
+# CANCER DATASET ANALYSIS AND OUTCOME PREDICTION
+
+### A Machine Learning Approach Using Random Forest
+
+**College Name:**
+Rajeev Gandhi Memorial College of Engineering and Technology (RGMCET)
+
+**Project Domain:** Healthcare Analytics and Machine Learning
+
+**Algorithm:** Random Forest Classifier
+
+### Team Members
+
+1. K. Sailaja
+2. M. Saleem
+3. B. Sallavuddin
+4. V. Samatha Reddy
+5. S. Sameera Naureen
+6. S Md Sami
+
+### Technologies Used
+
+Python | Google Colab | Pandas | NumPy | Matplotlib | Seaborn | Scikit-learn
+SLIDE-2
+
+# Problem Definition
+
+Oncologists face significant challenges in diagnosing cancer and determining suitable treatment options because of the complexity and large volume of medical data.
+
+IBM aimed to support medical professionals by developing tools that provide evidence-based and personalized treatment recommendations.
+
+### Key Challenges
+
+* Large volumes of complex medical data.
+* Difficulty identifying meaningful patterns in patient information.
+* Differences in patient characteristics and cancer conditions.
+* Need for data-driven support in clinical decision-making.
+
+### Project Focus
+
+This project analyzes cancer patient data and develops a machine learning model to predict the recorded death-event outcome using the Random Forest algorithm.
+SLIDE 3
+# Introduction
+
+Cancer is a complex disease that requires careful analysis of patient-related information.
+
+Machine Learning helps analyze structured medical datasets and identify patterns that may not be easily visible through manual analysis.
+
+### Our Approach
+
+* Analyze cancer patient data.
+* Perform Exploratory Data Analysis (EDA).
+* Clean and preprocess the dataset.
+* Train a Random Forest classification model.
+* Evaluate the model using classification metrics.
+* Identify important features contributing to predictions.
+
+### Expected Outcome
+
+A machine learning model that classifies patient records according to the recorded death-event outcome.
+SLIDE 4
+# Project Objectives
+
+1. To understand the cancer dataset and its features.
+2. To perform Exploratory Data Analysis using graphs and statistical summaries.
+3. To identify and handle missing values.
+4. To examine relationships between patient characteristics and outcomes.
+5. To prepare the dataset for machine learning.
+6. To develop a Random Forest classification model.
+7. To evaluate the model using accuracy, precision, recall, F1-score, and a confusion matrix.
+8. To identify important features influencing model predictions.
+SLIDE 5
+
+# Dataset Overview
+
+**Dataset:** Cancer Dataset
+
+**Initial Dataset Size:** 1,056 records × 21 columns
+
+### Important Features
+
+* Age
+* Sex
+* Cancer Type
+* Cancer Stage
+* Tumor Size
+* Lymph Nodes Positive
+* ECOG Status
+* Metastasis
+* BMI
+* PSA Level
+* Diagnosis Year
+
+### Target Variable
+
+**event_death**
+
+* 0 — No recorded death event
+* 1 — Death event recorded
+
+The dataset contains patient characteristics and outcome-related information for analysis and machine learning.
+SLIDE 6
+ # Exploratory Data Analysis (EDA)
+
+EDA is the process of examining and summarizing data before applying machine learning algorithms.
+
+### EDA Activities
+
+* Inspecting dataset shape and column names.
+* Understanding data types and statistical summaries.
+* Analyzing numerical feature distributions.
+* Studying categorical feature frequencies.
+* Identifying missing values and possible outliers.
+* Exploring relationships between variables.
+
+### Purpose
+
+To understand the dataset, discover patterns, and identify data-quality issues before modelling.
+SLIDE 7
+# EDA: Visual Analysis
+
+### 1. Count Plot
+
+Shows the number of records in each death-event class.
+
+### 2. Histogram
+
+Displays the distribution of numerical features such as age and tumor size.
+
+### 3. Box Plot
+
+Helps identify potential outliers in numerical variables.
+
+### 4. Correlation Heatmap
+
+Shows relationships between numerical variables.
+
+### Key Observation
+
+The target variable contains:
+
+* Class 0: 312 records
+* Class 1: 744 records
+
+The target classes are imbalanced, with more records in Class 1 than Class 0.
+ SLIDE 8
+# Data Preprocessing
+
+Data preprocessing transforms raw data into a suitable format for machine learning.
+
+### Steps Performed
+
+**1. Missing-Value Handling**
+Identified missing values and applied suitable imputation methods.
+
+**2. Duplicate Checking**
+Checked whether duplicate records were present.
+
+**3. Data-Type Verification**
+Verified numerical and categorical data types.
+
+**4. Feature-Target Separation**
+Separated input features from the target variable.
+
+**5. Categorical Encoding**
+Converted categorical variables into numerical representations.
+
+**6. Train-Test Split**
+Separated data into training and testing sets.
+
+### Goal
+
+To improve data quality and prepare the dataset for model training.
+ SLIDE 9
+ # Feature Selection and Target Variable
+
+### Input Features (X)
+
+Selected patient characteristics, including:
+
+* Age
+* Sex
+* Cancer Type
+* Cancer Stage
+* Tumor Size
+* Lymph Nodes Positive
+* ECOG Status
+* Metastasis
+* BMI
+* Diagnosis Year
+
+### Target Variable (y)
+
+`event_death`
+
+### Data Leakage Prevention
+
+* Excluded `patient_id` because it is an identifier.
+* Excluded `vital_status` because it duplicates the target outcome.
+* Excluded `survival_months` to avoid using future outcome-related information.
+* Excluded treatment information for diagnosis-time prediction.
+
+### Objective
+
+Train the model using relevant patient information without directly revealing the target.
+
+
+SLIDE 10
+# Why Did We Choose Random Forest?
+
+Random Forest is a supervised machine learning algorithm that combines multiple decision trees to make a final classification.
+
+### Reasons for Selection
+
+**1. Binary Classification**
+Suitable for classifying records into `event_death = 0` and `event_death = 1`.
+
+**2. Complex Pattern Detection**
+Can learn non-linear relationships between patient characteristics and outcomes.
+
+**3. Multiple Decision Trees**
+Combines predictions from multiple trees rather than relying on a single tree.
+
+**4. Feature Importance**
+Provides feature-importance scores that help identify influential input variables.
+
+**5. Limited Scaling Requirements**
+Tree-based models generally do not require numerical feature scaling.
+
+### Conclusion
+
+Random Forest was selected as a practical baseline model for cancer-outcome classification.
+SLIDE 11
+# Working of Random Forest
+
+### Step 1: Input Dataset
+
+Provide the preprocessed cancer dataset.
+
+### Step 2: Train Multiple Trees
+
+Build multiple decision trees using randomly sampled training records and feature subsets.
+
+### Step 3: Individual Predictions
+
+Each tree predicts the outcome for a patient record.
+
+### Step 4: Majority Voting
+
+Combine the predictions from individual trees using majority voting.
+
+### Step 5: Final Classification
+
+Produce the final predicted class:
+
+* Class 0: No recorded death event
+* Class 1: Death event recorded
+
+### Result
+
+The trained model classifies patient records based on patterns learned from the training data.
+SLIDE 12
+# Model Evaluation and Results
+
+The Random Forest model is evaluated using unseen test data.
+
+### Evaluation Metrics
+
+* **Accuracy:** Overall proportion of correct predictions.
+* **Precision:** Proportion of predicted positive cases that are actually positive.
+* **Recall:** Proportion of actual positive cases correctly identified.
+* **F1-Score:** Harmonic mean of precision and recall.
+* **Confusion Matrix:** Shows correct and incorrect predictions for each class.
+
+### Previous Diagnosis-Time Model Results
+
+| Metric            | Result |
+| ----------------- | -----: |
+| Accuracy          | 73.11% |
+| Class 0 Recall    |    37% |
+| Class 1 Recall    |    89% |
+| Weighted F1-Score |    71% |
+
+### Interpretation
+
+The model identified a larger proportion of Class 1 records than Class 0 records. Further improvement is needed to better identify Class 0 records.
+ SLIDE -13
+# Conclusion and Future Scope
+
+### Conclusion
+
+* Analyzed the cancer dataset using EDA.
+* Identified and handled missing values.
+* Prepared input features and the target variable.
+* Developed a Random Forest classification model.
+* Evaluated model performance using multiple metrics.
+* Examined feature importance to understand model predictions.
+
+### Future Scope
+
+* Improve classification performance for the minority class.
+* Compare Random Forest with other algorithms.
+* Perform hyperparameter tuning.
+* Evaluate the model on independent datasets.
+* Investigate model interpretability and fairness.
+
+### Final Statement
+
+This project demonstrates the use of machine learning for cancer dataset analysis and patient-outcome classification.
+
+**Note:** The model is intended for academic analysis and is not a clinically validated tool for diagnosis or treatment recommendations.
+
+
